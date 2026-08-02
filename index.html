@@ -8,177 +8,154 @@
 <title>配布記録アプリ｜事前周知</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-:root {
-  --green: #16a34a;
-  --green-light: #dcfce7;
-  --green-dark: #14532d;
-  --slate: #334155;
-  --slate-light: #f1f5f9;
-  --slate-mid: #94a3b8;
-  --red: #dc2626;
-  --amber: #d97706;
-  --white: #ffffff;
-  --radius: 12px;
-  --shadow: 0 2px 12px rgba(0,0,0,0.10);
-}
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body { height:100%; overflow:hidden; font-family:-apple-system,'Hiragino Sans',sans-serif; background:#f8fafc; color:var(--slate); }
+html,body { height:100%; overflow:hidden; font-family:-apple-system,'Hiragino Sans',sans-serif; background:#f8fafc; color:#334155; }
 
 /* タブバー */
-#tabbar { position:fixed; bottom:0; left:0; right:0; z-index:2000; background:var(--white); border-top:1px solid #e2e8f0; display:flex; padding-bottom:env(safe-area-inset-bottom); }
-.tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 0 6px; gap:3px; font-size:10px; color:var(--slate-mid); cursor:pointer; transition:color 0.15s; }
-.tab.active { color:var(--green); }
+#tabbar { position:fixed; bottom:0; left:0; right:0; z-index:2000; background:white; border-top:1px solid #e2e8f0; display:flex; padding-bottom:env(safe-area-inset-bottom); }
+.tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 0 6px; gap:2px; font-size:10px; color:#94a3b8; cursor:pointer; border:none; background:none; font-family:inherit; }
+.tab.active { color:#16a34a; }
 .tab-icon { font-size:22px; line-height:1; }
 
 /* ページ */
 .page { position:fixed; top:0; left:0; right:0; bottom:60px; overflow-y:auto; display:none; -webkit-overflow-scrolling:touch; }
 .page.active { display:block; }
 
+/* 地図 */
+#map { width:100%; height:calc(100vh - 60px); }
+
 /* ヘッダー */
-.page-header { background:var(--green); color:white; padding:16px 16px 12px; padding-top:calc(16px + env(safe-area-inset-top)); position:sticky; top:0; z-index:100; }
-.page-header h1 { font-size:17px; font-weight:700; }
-.page-header .sub { font-size:12px; opacity:0.8; margin-top:2px; }
-
-/* 地図ページ */
-#map { width:100%; height:calc(100vh - 60px - 56px); }
-
-/* 記録ボタン（地図上のFAB） */
-#fab { position:fixed; right:16px; bottom:76px; z-index:1500; width:56px; height:56px; border-radius:50%; background:var(--green); color:white; border:none; font-size:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(22,163,74,0.5); cursor:pointer; }
+.page-header { background:#16a34a; color:white; padding:14px 16px 10px; padding-top:calc(14px + env(safe-area-inset-top)); position:sticky; top:0; z-index:100; }
+.page-header h1 { font-size:16px; font-weight:700; }
+.page-header .sub { font-size:11px; opacity:0.85; margin-top:2px; }
 
 /* カード */
-.card { background:white; border-radius:var(--radius); box-shadow:var(--shadow); margin:12px; padding:16px; }
-.card-title { font-size:13px; font-weight:600; color:var(--slate); margin-bottom:8px; }
+.card { background:white; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.08); margin:12px; padding:16px; }
 
 /* フォーム */
-.form-group { margin-bottom:14px; }
-.form-label { font-size:12px; font-weight:600; color:var(--slate-mid); margin-bottom:5px; display:block; }
-.form-input { width:100%; padding:10px 12px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:15px; font-family:inherit; color:var(--slate); background:white; -webkit-appearance:none; }
-.form-input:focus { outline:none; border-color:var(--green); }
-textarea.form-input { min-height:80px; resize:none; }
-
-/* 写真ボタン */
-#photo-btn { width:100%; padding:14px; border:2px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:var(--slate-mid); font-size:14px; cursor:pointer; text-align:center; }
-#photo-preview { width:100%; border-radius:10px; object-fit:cover; max-height:200px; display:none; margin-top:8px; }
-#photo-input { display:none; }
+.fg { margin-bottom:14px; }
+.flabel { font-size:12px; font-weight:600; color:#64748b; display:block; margin-bottom:5px; }
+.finput { width:100%; padding:10px 12px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:15px; font-family:inherit; color:#334155; background:white; -webkit-appearance:none; box-sizing:border-box; }
+.finput:focus { outline:none; border-color:#16a34a; }
+textarea.finput { min-height:72px; resize:none; }
 
 /* ボタン */
-.btn { display:block; width:100%; padding:14px; border-radius:10px; border:none; font-size:16px; font-weight:600; font-family:inherit; cursor:pointer; text-align:center; }
-.btn-green { background:var(--green); color:white; }
-.btn-green:active { background:var(--green-dark); }
-.btn-outline { background:white; color:var(--slate); border:1.5px solid #e2e8f0; }
-.btn-red { background:var(--red); color:white; }
+.btn { display:block; width:100%; padding:14px; border-radius:10px; border:none; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; text-align:center; }
+.btn-green { background:#16a34a; color:white; }
+.btn-green:active { background:#14532d; }
+.btn-outline { background:white; color:#334155; border:1.5px solid #e2e8f0; margin-top:8px; }
+.btn-red { background:#dc2626; color:white; }
 
-/* 位置情報バッジ */
-#loc-badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:5px 10px; border-radius:20px; background:var(--green-light); color:var(--green-dark); margin-top:6px; }
-#loc-badge.error { background:#fee2e2; color:#991b1b; }
+/* 写真 */
+.photo-area { width:100%; padding:16px; border:2px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#94a3b8; font-size:14px; cursor:pointer; text-align:center; }
+.photo-preview { width:100%; max-height:200px; object-fit:cover; border-radius:10px; margin-top:8px; display:none; }
 
-/* リスト */
-.record-item { background:white; border-radius:var(--radius); box-shadow:var(--shadow); margin:10px 12px; overflow:hidden; }
-.record-header { display:flex; align-items:center; gap:10px; padding:12px 14px; }
-.record-num { width:32px; height:32px; border-radius:50%; background:var(--green); color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
-.record-info { flex:1; min-width:0; }
-.record-addr { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.record-time { font-size:11px; color:var(--slate-mid); margin-top:1px; }
-.record-body { padding:0 14px 12px; }
-.record-photo { width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:8px; }
-.record-memo { font-size:13px; color:var(--slate); background:var(--slate-light); border-radius:6px; padding:8px 10px; }
-.record-del { color:var(--red); background:none; border:none; font-size:12px; padding:4px 10px; cursor:pointer; }
-.record-coords { font-size:10px; color:var(--slate-mid); margin-top:4px; }
+/* 位置バッジ */
+.loc-badge { display:inline-block; margin-top:6px; padding:5px 10px; border-radius:20px; font-size:12px; }
+.loc-ok { background:#dcfce7; color:#14532d; }
+.loc-err { background:#fee2e2; color:#991b1b; }
+.loc-wait { background:#fef9c3; color:#854d0e; }
+
+/* サマリーバー */
+.summary-bar { background:#16a34a; color:white; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; }
+.summary-count { font-size:24px; font-weight:700; }
+.summary-label { font-size:11px; opacity:0.85; }
+.export-btn { background:rgba(255,255,255,0.2); border:none; color:white; padding:7px 14px; border-radius:20px; font-size:12px; font-family:inherit; cursor:pointer; }
+
+/* 記録アイテム */
+.rec-item { background:white; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07); margin:10px 12px; overflow:hidden; }
+.rec-header { display:flex; align-items:center; gap:10px; padding:12px 14px; }
+.rec-num { width:34px; height:34px; border-radius:50%; background:#16a34a; color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+.rec-info { flex:1; min-width:0; }
+.rec-addr { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rec-time { font-size:11px; color:#94a3b8; margin-top:1px; }
+.rec-del { color:#dc2626; background:none; border:none; font-size:12px; padding:4px 10px; cursor:pointer; flex-shrink:0; }
+.rec-body { padding:0 14px 12px; }
+.rec-photo { width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:8px; }
+.rec-memo { font-size:13px; color:#334155; background:#f1f5f9; border-radius:6px; padding:8px 10px; }
 
 /* 空状態 */
-.empty { text-align:center; padding:60px 20px; color:var(--slate-mid); }
+.empty { text-align:center; padding:60px 20px; color:#94a3b8; }
 .empty-icon { font-size:48px; margin-bottom:12px; }
-.empty-text { font-size:14px; }
 
-/* サマリー */
-.summary-bar { background:var(--green); color:white; display:flex; align-items:center; justify-content:space-between; padding:10px 16px; }
-.summary-count { font-size:22px; font-weight:700; }
-.summary-label { font-size:11px; opacity:0.85; }
-.summary-export { background:rgba(255,255,255,0.2); border:none; color:white; padding:6px 14px; border-radius:20px; font-size:12px; font-family:inherit; cursor:pointer; }
+/* トースト */
+#toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:#1e293b; color:white; padding:10px 20px; border-radius:20px; font-size:13px; z-index:5000; display:none; white-space:nowrap; pointer-events:none; }
 
 /* モーダル */
 #modal-overlay { position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,0.5); display:none; align-items:flex-end; }
 #modal-overlay.open { display:flex; }
-#modal { background:white; border-radius:20px 20px 0 0; padding:20px 16px; padding-bottom:calc(20px + env(safe-area-inset-bottom)); width:100%; max-height:92vh; overflow-y:auto; }
-#modal-title { font-size:17px; font-weight:700; margin-bottom:16px; text-align:center; }
-
-/* トースト */
-#toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--slate); color:white; padding:10px 20px; border-radius:20px; font-size:13px; z-index:5000; display:none; white-space:nowrap; }
-
-/* CSV確認 */
-.csv-info { background:var(--slate-light); border-radius:8px; padding:10px 12px; font-size:12px; color:var(--slate); line-height:1.7; margin-bottom:12px; }
+#modal { background:white; border-radius:20px 20px 0 0; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); width:100%; }
+#modal-title { font-size:17px; font-weight:700; margin-bottom:14px; text-align:center; }
 </style>
 </head>
 <body>
 
-<!-- 地図ページ -->
+<!-- 地図タブ -->
 <div class="page active" id="page-map">
   <div id="map"></div>
 </div>
 
-<!-- 記録追加ページ -->
+<!-- 記録タブ -->
 <div class="page" id="page-add">
   <div class="page-header">
     <h1>📋 配布を記録する</h1>
     <div class="sub">配布した家の情報を記録します</div>
   </div>
-  <div style="padding:4px 0 80px">
+  <div style="padding:4px 0 20px">
     <div class="card">
-      <div class="form-group">
-        <label class="form-label">📍 位置情報</label>
-        <button class="btn btn-outline" onclick="getLocation()" id="loc-btn">現在地を取得する</button>
+      <div class="fg">
+        <label class="flabel">📍 現在地（GPS）</label>
+        <button class="btn btn-outline" id="loc-btn" onclick="getLocation()">現在地を取得する</button>
         <div id="loc-badge" style="display:none"></div>
       </div>
-      <div class="form-group">
-        <label class="form-label">🏠 住所・メモ（任意）</label>
-        <input type="text" class="form-input" id="input-addr" placeholder="例：宇堅28番地の斜め前" autocomplete="off">
+      <div class="fg">
+        <label class="flabel">🏠 住所・場所メモ（任意）</label>
+        <input type="text" class="finput" id="input-addr" placeholder="例：宇堅28番地の斜め前">
       </div>
-      <div class="form-group">
-        <label class="form-label">📷 配布証明写真</label>
-        <button id="photo-btn" onclick="document.getElementById('photo-input').click()">📷 写真を撮る・選ぶ</button>
-        <input type="file" id="photo-input" accept="image/*" capture="environment" onchange="handlePhoto(this)">
-        <img id="photo-preview" alt="配布写真">
+      <div class="fg">
+        <label class="flabel">📷 配布証明写真</label>
+        <div class="photo-area" id="photo-btn" onclick="document.getElementById('photo-input').click()">📷 写真を撮る・選ぶ</div>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this)">
+        <img id="photo-preview" class="photo-preview" alt="配布写真">
       </div>
-      <div class="form-group">
-        <label class="form-label">📝 メモ</label>
-        <textarea class="form-input" id="input-memo" placeholder="例：表札なし、ポスト投函済み、不在のため投函"></textarea>
+      <div class="fg">
+        <label class="flabel">📝 メモ</label>
+        <textarea class="finput" id="input-memo" placeholder="例：表札なし・ポスト投函済み・不在のため投函"></textarea>
       </div>
       <button class="btn btn-green" onclick="saveRecord()">✓ 記録を保存する</button>
     </div>
   </div>
 </div>
 
-<!-- リストページ -->
+<!-- 一覧タブ -->
 <div class="page" id="page-list">
   <div class="summary-bar">
     <div>
       <div class="summary-count" id="summary-count">0</div>
       <div class="summary-label">配布済み件数</div>
     </div>
-    <button class="summary-export" onclick="showExport()">📊 CSVで出力</button>
+    <button class="export-btn" onclick="showExportMenu()">📄 出力</button>
   </div>
   <div id="record-list"></div>
 </div>
 
 <!-- タブバー -->
 <div id="tabbar">
-  <div class="tab active" id="tab-map" onclick="switchTab('map')">
-    <div class="tab-icon">🗺</div>
-    <div>地図</div>
-  </div>
-  <div class="tab" id="tab-add" onclick="switchTab('add')">
-    <div class="tab-icon">➕</div>
-    <div>記録</div>
-  </div>
-  <div class="tab" id="tab-list" onclick="switchTab('list')">
-    <div class="tab-icon">📋</div>
-    <div>一覧</div>
-  </div>
+  <button class="tab active" id="tab-map" onclick="switchTab('map')">
+    <div class="tab-icon">🗺</div><div>地図</div>
+  </button>
+  <button class="tab" id="tab-add" onclick="switchTab('add')">
+    <div class="tab-icon">➕</div><div>記録</div>
+  </button>
+  <button class="tab" id="tab-list" onclick="switchTab('list')">
+    <div class="tab-icon">📋</div><div>一覧</div>
+  </button>
 </div>
 
 <!-- モーダル -->
-<div id="modal-overlay" onclick="closeModal(event)">
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
   <div id="modal">
     <div id="modal-title"></div>
     <div id="modal-body"></div>
@@ -189,22 +166,21 @@ textarea.form-input { min-height:80px; resize:none; }
 <div id="toast"></div>
 
 <script>
-// ── データ管理 ──
+// ── データ ──
 let records = [];
-let currentLat = null, currentLng = null;
-let currentPhotoB64 = null;
-let map, userMarker, recordMarkers = [];
+let currentLat = null, currentLng = null, currentPhoto = null;
+let map, recordMarkers = [];
 
 // ── 地図初期化 ──
-map = L.map('map', { zoomControl: true, attributionControl: true }).setView([26.37920, 127.86770], 17);
+map = L.map('map', { zoomControl: true }).setView([26.37920, 127.86770], 17);
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', {
   attribution: '© <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>', maxZoom: 20
 }).addTo(map);
 
 // 設備マーカー
 L.circleMarker([26.37920, 127.86770], {
-  radius: 8, color: 'white', weight: 3, fillColor: '#ef4444', fillOpacity: 1
-}).addTo(map).bindPopup('📍 うるま市宇堅28<br>太陽光発電設備設置場所');
+  radius: 9, color: 'white', weight: 3, fillColor: '#ef4444', fillOpacity: 1
+}).addTo(map).bindPopup('<b>📍 太陽光発電設備</b><br>うるま市宇堅28');
 
 // ── タブ切替 ──
 function switchTab(name) {
@@ -212,35 +188,33 @@ function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
-  if (name === 'map') { setTimeout(() => map.invalidateSize(), 100); }
-  if (name === 'list') { renderList(); }
+  if (name === 'map') setTimeout(() => map.invalidateSize(), 100);
+  if (name === 'list') renderList();
 }
 
-// ── 位置情報取得 ──
+// ── GPS取得 ──
 function getLocation() {
   const btn = document.getElementById('loc-btn');
   const badge = document.getElementById('loc-badge');
-  btn.textContent = '取得中...';
-  btn.disabled = true;
+  btn.textContent = '取得中...'; btn.disabled = true;
+  badge.style.display = 'none';
   if (!navigator.geolocation) {
-    showBadge('位置情報が利用できません', true);
+    showBadge('位置情報が利用できません', 'err');
     btn.textContent = '現在地を取得する'; btn.disabled = false; return;
   }
   navigator.geolocation.getCurrentPosition(
     pos => {
       currentLat = pos.coords.latitude;
       currentLng = pos.coords.longitude;
-      const acc = Math.round(pos.coords.accuracy);
-      badge.style.display = 'inline-flex';
-      badge.className = 'loc-badge';
-      badge.innerHTML = '✓ 位置取得済み（精度±' + acc + 'm）<br><small>' + currentLat.toFixed(5) + ', ' + currentLng.toFixed(5) + '</small>';
-      badge.style.background = '#dcfce7'; badge.style.color = '#14532d';
+      badge.style.display = 'inline-block';
+      badge.className = 'loc-badge loc-ok';
+      badge.textContent = '✓ 位置取得済み（精度±' + Math.round(pos.coords.accuracy) + 'm）';
       btn.textContent = '🔄 再取得する'; btn.disabled = false;
     },
-    err => {
-      badge.style.display = 'inline-flex';
-      badge.innerHTML = '⚠ 取得失敗：設定でGPSを許可してください';
-      badge.style.background = '#fee2e2'; badge.style.color = '#991b1b';
+    () => {
+      badge.style.display = 'inline-block';
+      badge.className = 'loc-badge loc-err';
+      badge.textContent = '⚠ 取得失敗。設定でGPS許可を確認してください';
       btn.textContent = '現在地を取得する'; btn.disabled = false;
     },
     { enableHighAccuracy: true, timeout: 10000 }
@@ -250,16 +224,14 @@ function getLocation() {
 // ── 写真処理 ──
 function handlePhoto(input) {
   if (!input.files || !input.files[0]) return;
-  const file = input.files[0];
   const reader = new FileReader();
   reader.onload = e => {
-    currentPhotoB64 = e.target.result;
+    currentPhoto = e.target.result;
     const prev = document.getElementById('photo-preview');
-    prev.src = currentPhotoB64;
-    prev.style.display = 'block';
+    prev.src = currentPhoto; prev.style.display = 'block';
     document.getElementById('photo-btn').textContent = '📷 写真を撮り直す';
   };
-  reader.readAsDataURL(file);
+  reader.readAsDataURL(input.files[0]);
 }
 
 // ── 記録保存 ──
@@ -277,18 +249,13 @@ function saveRecord() {
     id: Date.now(),
     num: records.length + 1,
     addr: addr || '住所未入力',
-    lat: currentLat,
-    lng: currentLng,
-    time: timeStr,
-    memo: memo,
-    photo: currentPhotoB64
+    lat: currentLat, lng: currentLng,
+    time: timeStr, memo, photo: currentPhoto
   };
   records.push(rec);
-
-  // 地図にピンを追加
   addMapPin(rec);
 
-  // フォームリセット
+  // リセット
   document.getElementById('input-addr').value = '';
   document.getElementById('input-memo').value = '';
   document.getElementById('photo-preview').style.display = 'none';
@@ -296,54 +263,46 @@ function saveRecord() {
   document.getElementById('photo-btn').textContent = '📷 写真を撮る・選ぶ';
   document.getElementById('photo-input').value = '';
   document.getElementById('loc-badge').style.display = 'none';
-  currentPhotoB64 = null;
-  currentLat = null; currentLng = null;
+  document.getElementById('loc-btn').textContent = '現在地を取得する';
+  currentPhoto = null; currentLat = null; currentLng = null;
 
-  showToast('✓ 記録しました（No.' + rec.num + '）');
-  switchTab('list');
+  showToast('✓ No.' + rec.num + ' を記録しました');
+  switchTab('map');
+  if (rec.lat) map.setView([rec.lat, rec.lng], 18);
 }
 
-// ── 地図ピン追加 ──
+// ── 地図ピン ──
 function addMapPin(rec) {
   if (!rec.lat || !rec.lng) return;
   const icon = L.divIcon({
     className: '',
-    html: '<div style="width:28px;height:28px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.3)"><div style="width:22px;height:22px;background:#16a34a;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">' + rec.num + '</div></div>',
-    iconSize: [28,28], iconAnchor: [14,14]
+    html: '<div style="width:30px;height:30px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.35)"><div style="width:24px;height:24px;background:#16a34a;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">' + rec.num + '</div></div>',
+    iconSize: [30,30], iconAnchor: [15,15]
   });
   const m = L.marker([rec.lat, rec.lng], { icon }).addTo(map);
-  m.bindPopup(
-    '<b>No.' + rec.num + '　' + rec.addr + '</b><br>' +
-    rec.time + '<br>' +
-    (rec.memo ? '<span style="font-size:12px">' + rec.memo + '</span>' : '') +
-    (rec.photo ? '<br><img src="' + rec.photo + '" style="width:120px;margin-top:6px;border-radius:6px">' : '')
-  );
+  const photoHtml = rec.photo ? '<br><img src="' + rec.photo + '" style="width:130px;margin-top:6px;border-radius:6px">' : '';
+  m.bindPopup('<b>No.' + rec.num + '　' + rec.addr + '</b><br>' + rec.time + (rec.memo ? '<br>' + rec.memo : '') + photoHtml);
   recordMarkers.push({ id: rec.id, marker: m });
 }
 
-// ── リスト描画 ──
+// ── 一覧描画 ──
 function renderList() {
   const el = document.getElementById('record-list');
   document.getElementById('summary-count').textContent = records.length;
-  if (records.length === 0) {
-    el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">まだ記録がありません<br>「記録」タブから追加してください</div></div>';
+  if (!records.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div style="font-size:14px">まだ記録がありません<br>「記録」タブから追加してください</div></div>';
     return;
   }
-  el.innerHTML = records.slice().reverse().map(r =>
-    '<div class="record-item" id="rec-' + r.id + '">' +
-    '<div class="record-header">' +
-    '<div class="record-num">' + r.num + '</div>' +
-    '<div class="record-info">' +
-    '<div class="record-addr">' + r.addr + '</div>' +
-    '<div class="record-time">🕐 ' + r.time + '</div>' +
-    (r.lat ? '<div class="record-coords">📍 ' + r.lat.toFixed(5) + ', ' + r.lng.toFixed(5) + '</div>' : '') +
+  el.innerHTML = [...records].reverse().map(r =>
+    '<div class="rec-item">' +
+    '<div class="rec-header">' +
+    '<div class="rec-num">' + r.num + '</div>' +
+    '<div class="rec-info"><div class="rec-addr">' + r.addr + '</div><div class="rec-time">🕐 ' + r.time + '</div></div>' +
+    '<button class="rec-del" onclick="deleteRecord(' + r.id + ')">削除</button>' +
     '</div>' +
-    '<button class="record-del" onclick="deleteRecord(' + r.id + ')">削除</button>' +
-    '</div>' +
-    ((r.photo || r.memo) ?
-      '<div class="record-body">' +
-      (r.photo ? '<img class="record-photo" src="' + r.photo + '">' : '') +
-      (r.memo ? '<div class="record-memo">📝 ' + r.memo + '</div>' : '') +
+    ((r.photo || r.memo) ? '<div class="rec-body">' +
+      (r.photo ? '<img class="rec-photo" src="' + r.photo + '">' : '') +
+      (r.memo ? '<div class="rec-memo">📝 ' + r.memo + '</div>' : '') +
       '</div>' : '') +
     '</div>'
   ).join('');
@@ -353,63 +312,107 @@ function renderList() {
 function deleteRecord(id) {
   if (!confirm('この記録を削除しますか？')) return;
   records = records.filter(r => r.id !== id);
-  // 地図ピン削除
   const mi = recordMarkers.findIndex(m => m.id === id);
   if (mi !== -1) { map.removeLayer(recordMarkers[mi].marker); recordMarkers.splice(mi,1); }
   renderList();
   showToast('削除しました');
 }
 
-// ── CSV出力 ──
-function showExport() {
-  const body = document.getElementById('modal-body');
-  const title = document.getElementById('modal-title');
-  title.textContent = '📊 CSVで出力';
-  body.innerHTML =
-    '<div class="csv-info">' +
-    '出力内容：No.・住所・配布日時・緯度・経度・メモ・写真有無<br>' +
-    '※写真ファイル本体はCSVには含まれません<br>' +
-    '件数：<b>' + records.length + '件</b>' +
-    '</div>' +
-    '<button class="btn btn-green" style="margin-bottom:10px" onclick="downloadCSV()">📥 CSVをダウンロード</button>' +
-    '<button class="btn btn-outline" onclick="closeModal()">閉じる</button>';
+// ── 出力メニュー ──
+function showExportMenu() {
+  document.getElementById('modal-title').textContent = '📄 出力形式を選択';
+  document.getElementById('modal-body').innerHTML =
+    '<button class="btn btn-green" style="margin-bottom:10px" onclick="exportPDF()">📄 PDFで出力（写真・メモ込み）</button>' +
+    '<button class="btn btn-outline" onclick="exportCSV()">📊 CSVで出力（表形式）</button>' +
+    '<button class="btn btn-outline" style="margin-top:8px;color:#94a3b8" onclick="closeModal()">キャンセル</button>';
   document.getElementById('modal-overlay').classList.add('open');
 }
 
-function downloadCSV() {
+// ── PDF出力 ──
+async function exportPDF() {
+  closeModal();
+  if (!records.length) { showToast('記録がありません'); return; }
+  showToast('PDF作成中...');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  // フォント設定（日本語は画像として描画）
+  const pageW = 210, margin = 15;
+  let y = 20;
+
+  for (let i = 0; i < records.length; i++) {
+    const r = records[i];
+    if (i > 0) { doc.addPage(); y = 20; }
+
+    // タイトル
+    doc.setFillColor(22, 163, 74);
+    doc.rect(margin, y, pageW - margin*2, 10, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(12);
+    doc.text('No.' + r.num + '  ' + r.addr, margin + 3, y + 7);
+    y += 14;
+
+    // 日時
+    doc.setTextColor(100,116,139);
+    doc.setFontSize(9);
+    doc.text(r.time, margin, y);
+    y += 8;
+
+    // メモ
+    if (r.memo) {
+      doc.setTextColor(51,65,85);
+      doc.setFontSize(10);
+      const lines = doc.splitTextToSize('メモ: ' + r.memo, pageW - margin*2);
+      doc.text(lines, margin, y);
+      y += lines.length * 6 + 4;
+    }
+
+    // 写真
+    if (r.photo) {
+      try {
+        const imgW = pageW - margin*2;
+        const imgH = 100;
+        doc.addImage(r.photo, 'JPEG', margin, y, imgW, imgH);
+        y += imgH + 6;
+      } catch(e) {}
+    }
+
+    // 区切り線
+    doc.setDrawColor(226,232,240);
+    doc.line(margin, y, pageW - margin, y);
+  }
+
+  const now = new Date();
+  const fname = '配布記録_' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '.pdf';
+  doc.save(fname);
+  showToast('PDFをダウンロードしました');
+}
+
+// ── CSV出力 ──
+function exportCSV() {
+  closeModal();
+  if (!records.length) { showToast('記録がありません'); return; }
   const bom = '\uFEFF';
-  const header = 'No.,住所・メモ,配布日時,緯度,経度,メモ,写真\n';
+  const header = 'No.,住所・場所メモ,配布日時,メモ,写真\n';
   const rows = records.map(r =>
-    [r.num, '"' + r.addr + '"', r.time,
-     r.lat ? r.lat.toFixed(6) : '',
-     r.lng ? r.lng.toFixed(6) : '',
-     '"' + (r.memo || '') + '"',
-     r.photo ? '有' : '無'
-    ].join(',')
+    [r.num, '"'+r.addr+'"', r.time, '"'+(r.memo||'')+'"', r.photo?'有':'無'].join(',')
   ).join('\n');
-  const blob = new Blob([bom + header + rows], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob([bom+header+rows], { type:'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  const now = new Date();
-  a.download = '配布記録_' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '.csv';
+  a.download = '配布記録_' + new Date().getFullYear() + String(new Date().getMonth()+1).padStart(2,'0') + String(new Date().getDate()).padStart(2,'0') + '.csv';
   a.click();
   URL.revokeObjectURL(url);
-  closeModal();
-  showToast('ダウンロードしました');
+  showToast('CSVをダウンロードしました');
 }
 
-function closeModal(e) {
-  if (e && e.target !== document.getElementById('modal-overlay')) return;
-  document.getElementById('modal-overlay').classList.remove('open');
-}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
 
-// ── トースト ──
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2200);
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
 }
 </script>
 </body>
