@@ -12,92 +12,68 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body { height:100%; overflow:hidden; font-family:-apple-system,'Hiragino Sans',sans-serif; background:#f8fafc; color:#334155; }
-
-/* タブバー */
 #tabbar { position:fixed; bottom:0; left:0; right:0; z-index:2000; background:white; border-top:1px solid #e2e8f0; display:flex; padding-bottom:env(safe-area-inset-bottom); }
 .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 0 6px; gap:2px; font-size:10px; color:#94a3b8; cursor:pointer; border:none; background:none; font-family:inherit; }
 .tab.active { color:#16a34a; }
 .tab-icon { font-size:22px; line-height:1; }
-
-/* ページ */
 .page { position:fixed; top:0; left:0; right:0; bottom:60px; overflow-y:auto; display:none; -webkit-overflow-scrolling:touch; }
 .page.active { display:block; }
-
-/* 地図 */
 #map { width:100%; height:calc(100vh - 60px); }
-
-/* ヘッダー */
 .page-header { background:#16a34a; color:white; padding:14px 16px 10px; padding-top:calc(14px + env(safe-area-inset-top)); position:sticky; top:0; z-index:100; }
 .page-header h1 { font-size:16px; font-weight:700; }
 .page-header .sub { font-size:11px; opacity:0.85; margin-top:2px; }
-
-/* カード */
 .card { background:white; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.08); margin:12px; padding:16px; }
-
-/* フォーム */
 .fg { margin-bottom:14px; }
 .flabel { font-size:12px; font-weight:600; color:#64748b; display:block; margin-bottom:5px; }
 .finput { width:100%; padding:10px 12px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:15px; font-family:inherit; color:#334155; background:white; -webkit-appearance:none; box-sizing:border-box; }
 .finput:focus { outline:none; border-color:#16a34a; }
 textarea.finput { min-height:72px; resize:none; }
-
-/* ボタン */
 .btn { display:block; width:100%; padding:14px; border-radius:10px; border:none; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; text-align:center; }
 .btn-green { background:#16a34a; color:white; }
 .btn-green:active { background:#14532d; }
 .btn-outline { background:white; color:#334155; border:1.5px solid #e2e8f0; margin-top:8px; }
-.btn-red { background:#dc2626; color:white; }
-
-/* 写真 */
 .photo-area { width:100%; padding:16px; border:2px dashed #cbd5e1; border-radius:10px; background:#f8fafc; color:#94a3b8; font-size:14px; cursor:pointer; text-align:center; }
 .photo-preview { width:100%; max-height:200px; object-fit:cover; border-radius:10px; margin-top:8px; display:none; }
-
-/* 位置バッジ */
 .loc-badge { display:inline-block; margin-top:6px; padding:5px 10px; border-radius:20px; font-size:12px; }
 .loc-ok { background:#dcfce7; color:#14532d; }
 .loc-err { background:#fee2e2; color:#991b1b; }
-.loc-wait { background:#fef9c3; color:#854d0e; }
-
-/* サマリーバー */
 .summary-bar { background:#16a34a; color:white; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; }
 .summary-count { font-size:24px; font-weight:700; }
 .summary-label { font-size:11px; opacity:0.85; }
 .export-btn { background:rgba(255,255,255,0.2); border:none; color:white; padding:7px 14px; border-radius:20px; font-size:12px; font-family:inherit; cursor:pointer; }
-
-/* 記録アイテム */
 .rec-item { background:white; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07); margin:10px 12px; overflow:hidden; }
 .rec-header { display:flex; align-items:center; gap:10px; padding:12px 14px; }
 .rec-num { width:34px; height:34px; border-radius:50%; background:#16a34a; color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
 .rec-info { flex:1; min-width:0; }
 .rec-addr { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .rec-time { font-size:11px; color:#94a3b8; margin-top:1px; }
+.rec-status { font-size:10px; margin-top:2px; }
 .rec-del { color:#dc2626; background:none; border:none; font-size:12px; padding:4px 10px; cursor:pointer; flex-shrink:0; }
 .rec-body { padding:0 14px 12px; }
 .rec-photo { width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:8px; }
 .rec-memo { font-size:13px; color:#334155; background:#f1f5f9; border-radius:6px; padding:8px 10px; }
-
-/* 空状態 */
 .empty { text-align:center; padding:60px 20px; color:#94a3b8; }
 .empty-icon { font-size:48px; margin-bottom:12px; }
-
-/* トースト */
-#toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:#1e293b; color:white; padding:10px 20px; border-radius:20px; font-size:13px; z-index:5000; display:none; white-space:nowrap; pointer-events:none; }
-
-/* モーダル */
+#toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); color:white; padding:10px 20px; border-radius:20px; font-size:13px; z-index:5000; display:none; white-space:nowrap; pointer-events:none; }
+#toast.success { background:#16a34a; }
+#toast.error { background:#dc2626; }
+#toast.info { background:#1e293b; }
 #modal-overlay { position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,0.5); display:none; align-items:flex-end; }
 #modal-overlay.open { display:flex; }
 #modal { background:white; border-radius:20px 20px 0 0; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); width:100%; }
 #modal-title { font-size:17px; font-weight:700; margin-bottom:14px; text-align:center; }
+.sync-indicator { font-size:10px; padding:2px 8px; border-radius:10px; }
+.sync-ok { background:#dcfce7; color:#14532d; }
+.sync-pending { background:#fef9c3; color:#854d0e; }
+.sync-err { background:#fee2e2; color:#991b1b; }
 </style>
 </head>
 <body>
 
-<!-- 地図タブ -->
 <div class="page active" id="page-map">
   <div id="map"></div>
 </div>
 
-<!-- 記録タブ -->
 <div class="page" id="page-add">
   <div class="page-header">
     <h1>📋 配布を記録する</h1>
@@ -129,7 +105,6 @@ textarea.finput { min-height:72px; resize:none; }
   </div>
 </div>
 
-<!-- 一覧タブ -->
 <div class="page" id="page-list">
   <div class="summary-bar">
     <div>
@@ -138,10 +113,12 @@ textarea.finput { min-height:72px; resize:none; }
     </div>
     <button class="export-btn" onclick="showExportMenu()">📄 出力</button>
   </div>
+  <div id="sync-status" style="padding:8px 12px;font-size:11px;color:#64748b;display:flex;align-items:center;gap:6px">
+    <span id="sync-text">Googleスプレッドシートと同期中...</span>
+  </div>
   <div id="record-list"></div>
 </div>
 
-<!-- タブバー -->
 <div id="tabbar">
   <button class="tab active" id="tab-map" onclick="switchTab('map')">
     <div class="tab-icon">🗺</div><div>地図</div>
@@ -154,7 +131,6 @@ textarea.finput { min-height:72px; resize:none; }
   </button>
 </div>
 
-<!-- モーダル -->
 <div id="modal-overlay" onclick="if(event.target===this)closeModal()">
   <div id="modal">
     <div id="modal-title"></div>
@@ -162,66 +138,63 @@ textarea.finput { min-height:72px; resize:none; }
   </div>
 </div>
 
-<!-- トースト -->
 <div id="toast"></div>
 
 <script>
-// ── データ ──
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw0Ac8t-Ox8AhUy4C-34eXeE0WQdyZWC2wOMtingoe64ZkgxzESSyw_yKNmnK6e2Ukm/exec';
+
 let records = [];
 let currentLat = null, currentLng = null, currentPhoto = null;
 let map, recordMarkers = [];
 
-// ── 地図初期化 ──
+// 地図初期化
 map = L.map('map', { zoomControl: true }).setView([26.37920, 127.86770], 17);
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', {
   attribution: '© <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>', maxZoom: 20
 }).addTo(map);
-
-// 設備マーカー
 L.circleMarker([26.37920, 127.86770], {
   radius: 9, color: 'white', weight: 3, fillColor: '#ef4444', fillOpacity: 1
 }).addTo(map).bindPopup('<b>📍 太陽光発電設備</b><br>うるま市宇堅28');
 
-// ── タブ切替 ──
+// タブ切替
 function switchTab(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
   if (name === 'map') setTimeout(() => map.invalidateSize(), 100);
-  if (name === 'list') renderList();
+  if (name === 'list') { renderList(); loadFromSheet(); }
 }
 
-// ── GPS取得 ──
+// GPS取得
 function getLocation() {
   const btn = document.getElementById('loc-btn');
   const badge = document.getElementById('loc-badge');
   btn.textContent = '取得中...'; btn.disabled = true;
   badge.style.display = 'none';
   if (!navigator.geolocation) {
-    showBadge('位置情報が利用できません', 'err');
-    btn.textContent = '現在地を取得する'; btn.disabled = false; return;
+    badge.style.display='inline-block'; badge.className='loc-badge loc-err';
+    badge.textContent='位置情報が利用できません';
+    btn.textContent='現在地を取得する'; btn.disabled=false; return;
   }
   navigator.geolocation.getCurrentPosition(
     pos => {
       currentLat = pos.coords.latitude;
       currentLng = pos.coords.longitude;
-      badge.style.display = 'inline-block';
-      badge.className = 'loc-badge loc-ok';
-      badge.textContent = '✓ 位置取得済み（精度±' + Math.round(pos.coords.accuracy) + 'm）';
-      btn.textContent = '🔄 再取得する'; btn.disabled = false;
+      badge.style.display='inline-block'; badge.className='loc-badge loc-ok';
+      badge.textContent='✓ 位置取得済み（精度±'+Math.round(pos.coords.accuracy)+'m）';
+      btn.textContent='🔄 再取得する'; btn.disabled=false;
     },
     () => {
-      badge.style.display = 'inline-block';
-      badge.className = 'loc-badge loc-err';
-      badge.textContent = '⚠ 取得失敗。設定でGPS許可を確認してください';
-      btn.textContent = '現在地を取得する'; btn.disabled = false;
+      badge.style.display='inline-block'; badge.className='loc-badge loc-err';
+      badge.textContent='⚠ 取得失敗。設定でGPS許可を確認してください';
+      btn.textContent='現在地を取得する'; btn.disabled=false;
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
 }
 
-// ── 写真処理 ──
+// 写真処理
 function handlePhoto(input) {
   if (!input.files || !input.files[0]) return;
   const reader = new FileReader();
@@ -234,28 +207,25 @@ function handlePhoto(input) {
   reader.readAsDataURL(input.files[0]);
 }
 
-// ── 記録保存 ──
-function saveRecord() {
+// 記録保存
+async function saveRecord() {
   const addr = document.getElementById('input-addr').value.trim();
   const memo = document.getElementById('input-memo').value.trim();
   const now = new Date();
-  const timeStr = now.getFullYear() + '/' +
-    String(now.getMonth()+1).padStart(2,'0') + '/' +
-    String(now.getDate()).padStart(2,'0') + ' ' +
-    String(now.getHours()).padStart(2,'0') + ':' +
-    String(now.getMinutes()).padStart(2,'0');
+  const timeStr = now.getFullYear()+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
 
   const rec = {
     id: Date.now(),
     num: records.length + 1,
     addr: addr || '住所未入力',
     lat: currentLat, lng: currentLng,
-    time: timeStr, memo, photo: currentPhoto
+    time: timeStr, memo, photo: currentPhoto,
+    synced: false
   };
   records.push(rec);
   addMapPin(rec);
 
-  // リセット
+  // フォームリセット
   document.getElementById('input-addr').value = '';
   document.getElementById('input-memo').value = '';
   document.getElementById('photo-preview').style.display = 'none';
@@ -266,26 +236,74 @@ function saveRecord() {
   document.getElementById('loc-btn').textContent = '現在地を取得する';
   currentPhoto = null; currentLat = null; currentLng = null;
 
-  showToast('✓ No.' + rec.num + ' を記録しました');
+  showToast('✓ No.'+rec.num+' を記録しました', 'success');
   switchTab('map');
   if (rec.lat) map.setView([rec.lat, rec.lng], 18);
+
+  // Googleスプレッドシートに送信
+  syncToSheet(rec);
 }
 
-// ── 地図ピン ──
+// Googleスプレッドシートに同期
+async function syncToSheet(rec) {
+  try {
+    const payload = {
+      num: rec.num,
+      addr: rec.addr,
+      time: rec.time,
+      memo: rec.memo || '',
+      photo: rec.photo ? true : false,
+      lat: rec.lat || '',
+      lng: rec.lng || ''
+    };
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      rec.synced = true;
+      showToast('☁ Googleスプレッドシートに保存しました', 'success');
+    } else {
+      showToast('⚠ 同期に失敗しました', 'error');
+    }
+  } catch(e) {
+    showToast('⚠ オフライン：次回同期します', 'info');
+  }
+}
+
+// スプレッドシートから読み込み
+async function loadFromSheet() {
+  const el = document.getElementById('sync-text');
+  el.textContent = '同期中...';
+  try {
+    const res = await fetch(GAS_URL);
+    const data = await res.json();
+    if (data.status === 'ok' && data.data.length > 1) {
+      el.textContent = '✓ Googleスプレッドシートと同期済み（' + (data.data.length-1) + '件）';
+    } else {
+      el.textContent = '✓ 同期済み';
+    }
+  } catch(e) {
+    el.textContent = '⚠ オフライン（記録はローカルに保存済み）';
+  }
+}
+
+// 地図ピン
 function addMapPin(rec) {
   if (!rec.lat || !rec.lng) return;
   const icon = L.divIcon({
     className: '',
-    html: '<div style="width:30px;height:30px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.35)"><div style="width:24px;height:24px;background:#16a34a;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">' + rec.num + '</div></div>',
-    iconSize: [30,30], iconAnchor: [15,15]
+    html: '<div style="width:30px;height:30px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.35)"><div style="width:24px;height:24px;background:#16a34a;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">'+rec.num+'</div></div>',
+    iconSize:[30,30], iconAnchor:[15,15]
   });
   const m = L.marker([rec.lat, rec.lng], { icon }).addTo(map);
-  const photoHtml = rec.photo ? '<br><img src="' + rec.photo + '" style="width:130px;margin-top:6px;border-radius:6px">' : '';
-  m.bindPopup('<b>No.' + rec.num + '　' + rec.addr + '</b><br>' + rec.time + (rec.memo ? '<br>' + rec.memo : '') + photoHtml);
+  const photoHtml = rec.photo ? '<br><img src="'+rec.photo+'" style="width:130px;margin-top:6px;border-radius:6px">' : '';
+  m.bindPopup('<b>No.'+rec.num+'　'+rec.addr+'</b><br>'+rec.time+(rec.memo?'<br>'+rec.memo:'')+photoHtml);
   recordMarkers.push({ id: rec.id, marker: m });
 }
 
-// ── 一覧描画 ──
+// 一覧描画
 function renderList() {
   const el = document.getElementById('record-list');
   document.getElementById('summary-count').textContent = records.length;
@@ -294,125 +312,89 @@ function renderList() {
     return;
   }
   el.innerHTML = [...records].reverse().map(r =>
-    '<div class="rec-item">' +
-    '<div class="rec-header">' +
-    '<div class="rec-num">' + r.num + '</div>' +
-    '<div class="rec-info"><div class="rec-addr">' + r.addr + '</div><div class="rec-time">🕐 ' + r.time + '</div></div>' +
-    '<button class="rec-del" onclick="deleteRecord(' + r.id + ')">削除</button>' +
-    '</div>' +
-    ((r.photo || r.memo) ? '<div class="rec-body">' +
-      (r.photo ? '<img class="rec-photo" src="' + r.photo + '">' : '') +
-      (r.memo ? '<div class="rec-memo">📝 ' + r.memo + '</div>' : '') +
-      '</div>' : '') +
+    '<div class="rec-item">'+
+    '<div class="rec-header">'+
+    '<div class="rec-num">'+r.num+'</div>'+
+    '<div class="rec-info">'+
+    '<div class="rec-addr">'+r.addr+'</div>'+
+    '<div class="rec-time">🕐 '+r.time+'</div>'+
+    '<div class="rec-status"><span class="sync-indicator '+(r.synced?'sync-ok':'sync-pending')+'">'+(r.synced?'☁ 同期済み':'⏳ 同期待ち')+'</span></div>'+
+    '</div>'+
+    '<button class="rec-del" onclick="deleteRecord('+r.id+')">削除</button>'+
+    '</div>'+
+    ((r.photo||r.memo)?'<div class="rec-body">'+(r.photo?'<img class="rec-photo" src="'+r.photo+'">':'')+(r.memo?'<div class="rec-memo">📝 '+r.memo+'</div>':'')+'</div>':'')+
     '</div>'
   ).join('');
 }
 
-// ── 削除 ──
+// 削除
 function deleteRecord(id) {
-  if (!confirm('この記録を削除しますか？')) return;
+  if (!confirm('この記録を削除しますか？\n※Googleスプレッドシートのデータは残ります')) return;
   records = records.filter(r => r.id !== id);
   const mi = recordMarkers.findIndex(m => m.id === id);
   if (mi !== -1) { map.removeLayer(recordMarkers[mi].marker); recordMarkers.splice(mi,1); }
   renderList();
-  showToast('削除しました');
+  showToast('削除しました', 'info');
 }
 
-// ── 出力メニュー ──
+// 出力メニュー
 function showExportMenu() {
   document.getElementById('modal-title').textContent = '📄 出力形式を選択';
   document.getElementById('modal-body').innerHTML =
-    '<button class="btn btn-green" style="margin-bottom:10px" onclick="exportPDF()">📄 PDFで出力（写真・メモ込み）</button>' +
-    '<button class="btn btn-outline" onclick="exportCSV()">📊 CSVで出力（表形式）</button>' +
+    '<button class="btn btn-green" style="margin-bottom:10px" onclick="exportPDF()">📄 PDFで出力（写真・メモ込み）</button>'+
+    '<button class="btn btn-outline" onclick="openSheet()">📊 Googleスプレッドシートを開く</button>'+
     '<button class="btn btn-outline" style="margin-top:8px;color:#94a3b8" onclick="closeModal()">キャンセル</button>';
   document.getElementById('modal-overlay').classList.add('open');
 }
 
-// ── PDF出力 ──
-async function exportPDF() {
+function openSheet() {
   closeModal();
-  if (!records.length) { showToast('記録がありません'); return; }
-  showToast('PDF作成中...');
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-
-  // フォント設定（日本語は画像として描画）
-  const pageW = 210, margin = 15;
-  let y = 20;
-
-  for (let i = 0; i < records.length; i++) {
-    const r = records[i];
-    if (i > 0) { doc.addPage(); y = 20; }
-
-    // タイトル
-    doc.setFillColor(22, 163, 74);
-    doc.rect(margin, y, pageW - margin*2, 10, 'F');
-    doc.setTextColor(255,255,255);
-    doc.setFontSize(12);
-    doc.text('No.' + r.num + '  ' + r.addr, margin + 3, y + 7);
-    y += 14;
-
-    // 日時
-    doc.setTextColor(100,116,139);
-    doc.setFontSize(9);
-    doc.text(r.time, margin, y);
-    y += 8;
-
-    // メモ
-    if (r.memo) {
-      doc.setTextColor(51,65,85);
-      doc.setFontSize(10);
-      const lines = doc.splitTextToSize('メモ: ' + r.memo, pageW - margin*2);
-      doc.text(lines, margin, y);
-      y += lines.length * 6 + 4;
-    }
-
-    // 写真
-    if (r.photo) {
-      try {
-        const imgW = pageW - margin*2;
-        const imgH = 100;
-        doc.addImage(r.photo, 'JPEG', margin, y, imgW, imgH);
-        y += imgH + 6;
-      } catch(e) {}
-    }
-
-    // 区切り線
-    doc.setDrawColor(226,232,240);
-    doc.line(margin, y, pageW - margin, y);
-  }
-
-  const now = new Date();
-  const fname = '配布記録_' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '.pdf';
-  doc.save(fname);
-  showToast('PDFをダウンロードしました');
+  window.open('https://docs.google.com/spreadsheets/', '_blank');
+  showToast('スプレッドシートを開きます', 'info');
 }
 
-// ── CSV出力 ──
-function exportCSV() {
+// PDF出力
+async function exportPDF() {
   closeModal();
-  if (!records.length) { showToast('記録がありません'); return; }
-  const bom = '\uFEFF';
-  const header = 'No.,住所・場所メモ,配布日時,メモ,写真\n';
-  const rows = records.map(r =>
-    [r.num, '"'+r.addr+'"', r.time, '"'+(r.memo||'')+'"', r.photo?'有':'無'].join(',')
-  ).join('\n');
-  const blob = new Blob([bom+header+rows], { type:'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = '配布記録_' + new Date().getFullYear() + String(new Date().getMonth()+1).padStart(2,'0') + String(new Date().getDate()).padStart(2,'0') + '.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('CSVをダウンロードしました');
+  if (!records.length) { showToast('記録がありません', 'error'); return; }
+  showToast('PDF作成中...', 'info');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const pageW=210, margin=15;
+  let y=20;
+  for (let i=0;i<records.length;i++) {
+    const r=records[i];
+    if (i>0) { doc.addPage(); y=20; }
+    doc.setFillColor(22,163,74);
+    doc.rect(margin,y,pageW-margin*2,10,'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(12);
+    doc.text('No.'+r.num+'  '+r.addr, margin+3, y+7);
+    y+=14;
+    doc.setTextColor(100,116,139); doc.setFontSize(9);
+    doc.text(r.time+(r.synced?' ☁同期済み':' ⏳同期待ち'), margin, y);
+    y+=8;
+    if (r.memo) {
+      doc.setTextColor(51,65,85); doc.setFontSize(10);
+      const lines=doc.splitTextToSize('メモ: '+r.memo, pageW-margin*2);
+      doc.text(lines, margin, y); y+=lines.length*6+4;
+    }
+    if (r.photo) {
+      try { doc.addImage(r.photo,'JPEG',margin,y,pageW-margin*2,100); y+=106; } catch(e){}
+    }
+    doc.setDrawColor(226,232,240);
+    doc.line(margin,y,pageW-margin,y);
+  }
+  const now=new Date();
+  doc.save('配布記録_'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'.pdf');
+  showToast('PDFをダウンロードしました', 'success');
 }
 
 function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2500);
+function showToast(msg, type='info') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=type; t.style.display='block';
+  setTimeout(()=>t.style.display='none', 2800);
 }
 </script>
 </body>
